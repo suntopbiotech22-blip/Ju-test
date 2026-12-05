@@ -1040,7 +1040,7 @@ nav{background:rgba(255,252,247,.72)!important;-webkit-backdrop-filter:saturate(
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
     <span>@ju.accessories.tw</span>
   </a>
-  <div class="footer-meta">日梢生技有限公司　統一編號 90588451<br>網站版本 ver. 1130a</div>
+  <div class="footer-meta">日梢生技有限公司　統一編號 90588451<br>網站版本 ver. 1205a</div>
 </footer>
 
 <!-- MODALS -->
@@ -1167,7 +1167,7 @@ var S={
 
 /* 版本廣播：SITE_BUILD 只能遞增（YYYYMMDD + 當日第幾個版）。
    舊分頁會從 config 即時收到新 build，就知道自己過期了。 */
-var SITE_VER='1130a',SITE_BUILD=202611301;
+var SITE_VER='1205a',SITE_BUILD=202612051;
 function publishSiteBuild(cfg){
   if(!(cfg&&typeof cfg==='object'))cfg={};
   var cur=parseInt(cfg.siteBuild,10)||0;
@@ -1633,6 +1633,8 @@ function guardTip(lbl,cut){
   function hook(e){
     var t=e.target;if(!t||!t.id)return;
     var kind=GUARD_FIELD[t.id];if(!kind)return;
+    /* 1204a：注音／拼音選字中不要動，否則會把ㄌㄧㄣ直接打進欄位 */
+    if(e.isComposing||t._juComposing)return;
     var r=GUARD_RULE[kind];
     try{if(!t.getAttribute('maxlength'))t.setAttribute('maxlength',String(r.max));}catch(_){}
     var v=t.value==null?'':String(t.value),c=guardClean(kind,v);
@@ -1645,6 +1647,8 @@ function guardTip(lbl,cut){
   }
   document.addEventListener('input',hook,true);
   document.addEventListener('change',hook,true);
+  document.addEventListener('compositionstart',function(e){if(e.target)e.target._juComposing=true;},true);
+  document.addEventListener('compositionend',function(e){var t=e.target;if(!t)return;t._juComposing=false;setTimeout(function(){hook({target:t});},0);},true);
   document.addEventListener('focusin',function(e){
     var t=e.target;if(!t||!t.id)return;
     var kind=GUARD_FIELD[t.id];if(!kind)return;
@@ -3453,7 +3457,9 @@ function renderMemberCoupons(){
   var chips='<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">'+chip('all','全部 '+all.length)+chip('unused','未使用 '+nUn)+chip('used','已使用 '+nUs)+'</div>';
   var rows=shown.map(function(x){
     var m=x.m,c=x.c;
-    return '<tr'+(c.used?' style="opacity:.5"':'')+'><td>'+esc(m.name)+(c.desc?'<br><span style="font-size:11px;color:var(--text-light)">'+esc(c.desc)+'</span>':'')+'</td><td>'+cpnLabel(c)+'</td><td style="font-size:11px">'+(c.from||'—')+'<br>~ '+(c.until||'無期限')+'</td><td>'+(c.used?'<span style="color:#2e7d32">已使用'+(c.usedOrderId?'<br><span style="font-size:11px">#'+c.usedOrderId+(c.usedDate?'　'+c.usedDate:'')+'</span>':'')+'</span>':'<span style="color:var(--dusty-rose);font-weight:600">未使用</span>')+'</td></tr>';
+    return '<tr'+(c.used?' style="opacity:.5"':'')+'><td>'+esc(m.name)+(c.desc?'<br><span style="font-size:11px;color:var(--text-light)">'+esc(c.desc)+'</span>':'')+'</td><td>'+cpnLabel(c)+'</td><td style="font-size:11px">'+(c.from||'—')+'<br>~ '+(c.until||'無期限')+'</td><td>'+(c.used?'<span style="color:#2e7d32">已使用'+(c.usedOrderId?'<br><span style="font-size:11px">#'+c.usedOrderId+(c.usedDate?'　'+c.usedDate:'')+'</span>':'')+'</span>':'<span style="color:var(--dusty-rose);font-weight:600">未使用</span>'
+      +'<br><a href="#" onclick="revokeCoupon(\''+m.id+'\','+JSON.stringify(c.id).replace(/"/g,'&quot;')+');return false" style="font-size:11.5px;color:var(--text-light)">取消發放</a>'
+      +(function(){var n=cpnBatch(c).length;return n>1?'<br><a href="#" onclick="revokeCouponBatch(\''+m.id+'\','+JSON.stringify(c.id).replace(/"/g,'&quot;')+');return false" style="font-size:11.5px;color:var(--text-light)">取消同批 '+n+' 張</a>':'';})())+'</td></tr>';
   });
   el.innerHTML='<h3 style="font-size:15px;color:var(--cocoa);margin:26px 0 10px"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2 2 2 0 0 0 0 4 2 2 0 0 1-2 2H5a2 2 0 0 1-2-2 2 2 0 0 0 0-4z"/><path d="M15 6v12" stroke-dasharray="2 2"/></svg>會員專屬折扣</h3>'
     +'<div class="disc-card" style="flex-direction:column;align-items:stretch;gap:10px">'
@@ -3493,6 +3499,33 @@ function renderMemberCoupons(){
 function onCpnTypeChange(){var t=(document.querySelector('input[name="cpnType"]:checked')||{}).value||'amount';var a=document.getElementById('cpnAmountRow'),p=document.getElementById('cpnPercentRow');if(a)a.style.display=(t==='percent')?'none':'';if(p)p.style.display=(t==='percent')?'':'none';}
 function onBcTypeChange(){var t=(document.querySelector('input[name="bcType"]:checked')||{}).value||'amount';var a=document.getElementById('bcAmountRow'),p=document.getElementById('bcPercentRow');if(a)a.style.display=(t==='percent')?'none':'';if(p)p.style.display=(t==='percent')?'':'none';}
 function toggleVip(id){var m=S.members.find(function(x){return String(x.id)===String(id);});if(!m)return;m.vip=!m.vip;persistMember(m);showMemberOrders(id);renderAdminMembs();if(document.getElementById('memberCouponAdmin'))renderMemberCoupons();showToast(m.vip?(m.name+' 已設為 VIP'):(m.name+' 已取消 VIP'));}
+/* 1205a：取消已發放、尚未使用的折扣 */
+function cpnSig(c){return [c.desc||'',c.amount||0,c.percent||0,c.type||'',c.from||'',c.until||''].join('|');}
+function cpnBatch(c){
+  var sig=cpnSig(c),out=[];
+  S.members.forEach(function(m){if(m.isAdmin)return;(m.coupons||[]).forEach(function(x){if(!x.used&&cpnSig(x)===sig)out.push({m:m,c:x});});});
+  return out;
+}
+function revokeCoupon(mid,cid){
+  var m=S.members.find(function(x){return String(x.id)===String(mid);});if(!m)return;
+  var c=(m.coupons||[]).find(function(x){return x.id===cid;});if(!c)return;
+  if(c.used){showToast('這張已經使用過，無法取消');return;}
+  askConfirm('確定取消發給「'+(m.name||'會員')+'」的這張折扣？',function(){
+    m.coupons=(m.coupons||[]).filter(function(x){return x.id!==cid;});
+    persistMember(m);renderMemberCoupons();showToast('已取消發放');
+  });
+}
+function revokeCouponBatch(mid,cid){
+  var m=S.members.find(function(x){return String(x.id)===String(mid);});if(!m)return;
+  var c=(m.coupons||[]).find(function(x){return x.id===cid;});if(!c)return;
+  var list=cpnBatch(c);if(!list.length)return;
+  askConfirm('確定取消同批 '+list.length+' 張尚未使用的折扣？（已使用的不受影響）',function(){
+    var touched=[];
+    list.forEach(function(x){x.m.coupons=(x.m.coupons||[]).filter(function(y){return y!==x.c;});if(touched.indexOf(x.m)<0)touched.push(x.m);});
+    touched.forEach(function(mm){persistMember(mm);});
+    renderMemberCoupons();showToast('已取消 '+list.length+' 張');
+  });
+}
 function issueCoupon(){
   var mid=S._couponMemberId;
   var type=(document.querySelector('input[name="cpnType"]:checked')||{}).value||'amount';
