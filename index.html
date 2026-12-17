@@ -486,6 +486,10 @@ nav{background:rgba(255,252,247,.72)!important;-webkit-backdrop-filter:saturate(
 .pager .pg-num,.pager .pg-arrow{min-width:40px;padding:8px 12px;}
 .pager .pg-num.active{background:var(--cocoa);color:#fff;border-color:var(--cocoa);font-weight:600;}
 .pager .pg-gap{color:var(--text-light);align-self:center;padding:0 2px;}
+.shop-bar{display:none;justify-content:center;gap:8px;flex-wrap:wrap;padding:10px 16px;background:rgba(255,252,247,.72);border-bottom:1px solid rgba(184,146,63,.18);}
+.shop-bar-btn{background:none;border:none;font-family:inherit;font-size:13px;color:var(--text-light);padding:6px 16px;border-radius:18px;cursor:pointer;letter-spacing:.5px;}
+.shop-bar-btn:hover{color:var(--cocoa);background:var(--warm-ivory);}
+.shop-bar-btn.active{background:var(--cocoa);color:#fff;}
 /* 作品獨立頁面 */
 #page-product .section{max-width:560px;}
 .pp-bar{max-width:560px;margin:0 auto 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;}
@@ -540,6 +544,8 @@ nav{background:rgba(255,252,247,.72)!important;-webkit-backdrop-filter:saturate(
     </div>
   </div>
 </nav>
+
+<div id="shopBar" class="shop-bar"></div>
 
 <!-- HOME -->
 <div id="page-home" class="page active">
@@ -622,6 +628,15 @@ nav{background:rgba(255,252,247,.72)!important;-webkit-backdrop-filter:saturate(
     <div class="divider">◇</div>
     <div class="product-grid" id="showcaseProducts"></div>
     <div style="text-align:center;margin-top:24px"><button class="see-all-btn" onclick="showPage('shop')">← 回作品列表</button></div>
+  </div>
+</div>
+
+<!-- SEASON -->
+<div id="page-season" class="page">
+  <div class="section">
+    <p class="section-title" id="seasonTitle">季節</p>
+    <div class="divider">◇</div>
+    <div class="product-grid" id="seasonProducts"></div>
   </div>
 </div>
 
@@ -739,6 +754,12 @@ nav{background:rgba(255,252,247,.72)!important;-webkit-backdrop-filter:saturate(
             <div id="catAdminBox" class="cat-list"></div>
             <div class="cat-add"><input id="newCatName" placeholder="新增分類名稱" maxlength="8"><button class="abtn" onclick="addCategory()">＋ 新增分類</button></div>
             <p class="cat-hint">分類會同步套用到前台作品篩選與商品編輯選單。改名時會自動更新該分類底下的作品。</p>
+            <div style="border-top:1px dashed var(--taupe);margin-top:14px;padding-top:12px">
+              <div class="cat-mgr-h">季節專區</div>
+              <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:10px"><input type="checkbox" id="seasonEnabled" style="width:auto">在前台「作品」選單顯示</label>
+              <div class="cat-add"><input id="seasonName" placeholder="專區名稱，例如：聖誕限定" maxlength="8"><button class="abtn pr" onclick="saveSeasonCfg()">儲存</button></div>
+              <p class="cat-hint">到作品編輯勾選「加入季節專區」，作品就會出現在這裡。</p>
+            </div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
             <button class="abtn pr" onclick="openProductModal()">＋ 新增作品</button>
@@ -1040,7 +1061,7 @@ nav{background:rgba(255,252,247,.72)!important;-webkit-backdrop-filter:saturate(
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
     <span>@ju.accessories.tw</span>
   </a>
-  <div class="footer-meta">日梢生技有限公司　統一編號 90588451<br>網站版本 ver. 1205a</div>
+  <div class="footer-meta">日梢生技有限公司　統一編號 90588451<br>網站版本 ver. 1217a</div>
 </footer>
 
 <!-- MODALS -->
@@ -1102,6 +1123,7 @@ nav{background:rgba(255,252,247,.72)!important;-webkit-backdrop-filter:saturate(
       <div class="fg" style="grid-column:1/-1"><label>材質（可留空）</label><input id="editMaterial" placeholder="例：UV 膠、乾燥花、合金"></div>
       <div class="fg" style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="editHot" style="width:auto"><label style="margin-bottom:0">熱銷商品</label></div>
       <div class="fg" style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="editNew" style="width:auto"><label style="margin-bottom:0">新品標籤</label></div>
+      <div class="fg" style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="editSeason" style="width:auto"><label style="margin-bottom:0">加入季節專區</label></div>
       <div class="fg"><label>銷售方式</label><select id="editSaleMode" onchange="toggleSaleMode()"><option value="instock">現貨（可立即出貨）</option><option value="preorder">預購（接單後製作，不限量）</option><option value="plimit">限量預購（接單後製作，限組數）</option></select></div>
       <div class="fg" style="grid-column:1/-1;display:flex;align-items:center;gap:10px"><input type="checkbox" id="editNoDiscount" style="width:auto"><label style="margin-bottom:0">禁止使用所有折扣（此作品不參與折扣碼、會員優惠與分類促銷）</label></div>
       <div class="fg" id="stockField"><label id="stockFieldLabel">庫存數量（可留空＝不限量）</label><input type="number" id="editStock" placeholder="例：5"></div>
@@ -1167,7 +1189,7 @@ var S={
 
 /* 版本廣播：SITE_BUILD 只能遞增（YYYYMMDD + 當日第幾個版）。
    舊分頁會從 config 即時收到新 build，就知道自己過期了。 */
-var SITE_VER='1205a',SITE_BUILD=202612051;
+var SITE_VER='1217a',SITE_BUILD=202612171;
 function publishSiteBuild(cfg){
   if(!(cfg&&typeof cfg==='object'))cfg={};
   var cur=parseInt(cfg.siteBuild,10)||0;
@@ -1240,6 +1262,7 @@ function startFirebaseShop(){
   });
   if(window.FB.subscribeConfig){window.FB.subscribeConfig(function(cfg){
     S._lastCfg=cfg;checkSiteBuild(cfg);
+    if(cfg&&cfg.season&&typeof cfg.season==='object'){S.season=Object.assign({},S.season,cfg.season);fillSeasonAdmin();renderShopBar(curPageName());var _ps=document.getElementById('page-season');if(_ps&&_ps.classList.contains('active'))renderSeasonProducts();}
     if(cfg&&Array.isArray(cfg.categories)){
       S.categories=['全部'].concat(cfg.categories.filter(function(c){return c&&c!=='全部';}));
       if(S.selectedCat!=='全部'&&S.categories.indexOf(S.selectedCat)<0)S.selectedCat='全部';
@@ -1385,6 +1408,8 @@ function showPage(n){
   if(n==='shop')renderShopProducts();
   if(n==='showcase')renderShowcaseProducts();
   if(n==='instock')renderInstockProducts();
+  if(n==='season')renderSeasonProducts();
+  renderShopBar(n);
   if(n==='admin')renderAdmin();
   if(n==='member')renderMemberProfile();
   if(n==='guestorders')renderGuestOrders();
@@ -2083,6 +2108,7 @@ function prodSoldOut(p){
 function instockList(){return S.products.filter(function(p){return isLive(p)&&!!p.inStock&&(p.preview||!prodSoldOut(p));}).slice().sort(cmpProductsFront);}
 function filterInstockCat(c){S._instockCat=c;renderInstockProducts();}
 function renderInstockProducts(){
+  var _ps=document.getElementById('page-season');if(_ps&&_ps.classList.contains('active'))renderSeasonProducts();
   var has=S._prodsReady?instockList():[];
   var nav=document.getElementById('instockNavBtn');if(nav)nav.style.display=has.length?'':'none';
   var chip=document.getElementById('instockChip');if(chip)chip.style.display=has.length?'':'none';
@@ -2407,7 +2433,7 @@ function route(){
   if(m){renderProductPage(parseInt(m[1],10));return;}
   var am=h.match(/^admin(?:\/([a-z]*))?$/);
   if(am){S._adminPanel=am[1]||'dashboard';showPage('admin');return;}
-  var valid={shop:1,instock:1,showcase:1,cart:1,auth:1,member:1,success:1,terms:1,home:1,guestorders:1,privacy:1};
+  var valid={shop:1,instock:1,season:1,showcase:1,cart:1,auth:1,member:1,success:1,terms:1,home:1,guestorders:1,privacy:1};
   showPage(valid[h]?h:'home');
 }
 window.addEventListener('hashchange',route);
@@ -3249,7 +3275,7 @@ function renderCatSelect(){
   sel.innerHTML=cats.map(function(c){return '<option>'+c+'</option>';}).join('');
   if(cur&&cats.indexOf(cur)>=0)sel.value=cur;
 }
-function renderCatAdmin(){
+function renderCatAdmin(){fillSeasonAdmin();
   var box=document.getElementById('catAdminBox');if(!box)return;
   var cats=S.categories.filter(function(c){return c!=='全部';});
   if(!cats.length){box.innerHTML='<p style="font-size:13px;color:var(--text-light)">尚無分類，請在下方新增。</p>';return;}
@@ -5603,7 +5629,7 @@ function openProductModal(id){
     document.getElementById('editMaterial').value=p.material||'';
     document.getElementById('editCanCustom').checked=!!p.canCustom;
     document.getElementById('editHot').checked=p.hot;
-    document.getElementById('editNew').checked=p.isNew;
+    document.getElementById('editNew').checked=p.isNew;document.getElementById('editSeason').checked=!!p.season;
     document.getElementById('editSaleMode').value=(p.limitedPre?'plimit':(p.inStock?'instock':(p.preOrder===true?'preorder':(((p.stock!=null&&p.stock!=='')||(p.specs&&p.specs.some(function(_s){return _s.stock!=null&&_s.stock!=='';})))?'instock':'preorder'))));
     document.getElementById('editNoDiscount').checked=!!p.noDiscount;
     document.getElementById('editStock').value=(p.stock!=null?p.stock:'');
@@ -5622,7 +5648,7 @@ function openProductModal(id){
     S.editSpecs=p.specs?p.specs.map(function(s){return {name:s.name,price:s.price||'',deposit:(s.deposit===0?0:(s.deposit||'')),img:s.img||'',stock:(s.stock===0?0:(s.stock||''))};}):[];
   }else{
     ['editName','editPrice','editOriginal','editDesc','editMaterial','editDeposit','editStock'].forEach(function(x){document.getElementById(x).value='';});
-    ['editHot','editNew','editCustom','editCanCustom','editDraft','editNoDiscount','editPreview','editShowcase'].forEach(function(x){document.getElementById(x).checked=false;});
+    ['editHot','editNew','editSeason','editCustom','editCanCustom','editDraft','editNoDiscount','editPreview','editShowcase'].forEach(function(x){document.getElementById(x).checked=false;});
     document.getElementById('editPreviewNote').value='';document.getElementById('previewNoteField').style.display='none';
     document.getElementById('editShowcaseNote').value='';document.getElementById('showcaseNoteField').style.display='none';
     document.getElementById('editSaleMode').value='preorder';
@@ -5729,7 +5755,7 @@ function saveProduct(){
     material:document.getElementById('editMaterial').value.trim(),
     canCustom:document.getElementById('editCanCustom').checked,
     hot:document.getElementById('editHot').checked,
-    isNew:document.getElementById('editNew').checked,
+    isNew:document.getElementById('editNew').checked,season:document.getElementById('editSeason').checked,
     inStock:(document.getElementById('editSaleMode').value==='instock'),
     preOrder:(document.getElementById('editSaleMode').value!=='instock'),
     limitedPre:(document.getElementById('editSaleMode').value==='plimit'),
@@ -5900,6 +5926,42 @@ function discUsedByUser(d){
   return (S.orders||[]).some(function(o){return o.discountCode===d.code&&o.status!=='cancelled'&&(o.userId===uid||o.userId===uid2);});
 }
 
+/* 1217a：作品子選單列＋季節專區 */
+S.season={enabled:false,name:'季節'};
+function curPageName(){var a=document.querySelector('.page.active');return a?a.id.replace('page-',''):'home';}
+function renderShopBar(n){
+  var el=document.getElementById('shopBar');if(!el)return;
+  if(!{shop:1,instock:1,season:1}[n]){el.style.display='none';return;}
+  var se=S.season||{};
+  var items=[['shop','所有作品',"goShopAll()"],['instock','現貨',"showPage('instock')"]];
+  if(se.enabled)items.push(['season',esc(se.name||'季節'),"showPage('season')"]);
+  el.style.display='flex';
+  el.innerHTML=items.map(function(t){return '<button class="shop-bar-btn'+(t[0]===n?' active':'')+'" onclick="'+t[2]+'">'+t[1]+'</button>';}).join('')
+    +'<button class="shop-bar-btn" onclick="openSearch()">搜尋</button>';
+}
+function seasonList(){return S.products.filter(function(p){return isLive(p)&&!!p.season;}).slice().sort(cmpProductsFront);}
+function renderSeasonProducts(){
+  var se=S.season||{};
+  var t=document.getElementById('seasonTitle');if(t)t.textContent=se.name||'季節';
+  var grid=document.getElementById('seasonProducts');if(!grid)return;
+  if(!S._prodsReady){grid.innerHTML='<div class="empty-st" style="opacity:.55">載入作品中…</div>';return;}
+  var f=seasonList();
+  grid.innerHTML=f.length?f.map(pCard).join(''):'<div class="empty-st">目前沒有'+esc(se.name||'季節')+'作品</div>';
+}
+function fillSeasonAdmin(){
+  var se=S.season||{},c=document.getElementById('seasonEnabled'),n=document.getElementById('seasonName');
+  if(c)c.checked=!!se.enabled;
+  if(n&&document.activeElement!==n)n.value=se.name||'';
+}
+function saveSeasonCfg(){
+  var c=document.getElementById('seasonEnabled'),n=document.getElementById('seasonName');
+  var raw=(n&&n.value)||'';
+  if(hostileInput(raw)){showToast('名稱含有不允許的內容，請重新填寫');return;}
+  var name=guardClean('store',raw).trim().slice(0,8)||'季節';
+  S.season={enabled:!!(c&&c.checked),name:name};
+  if(window.FB&&window.FB.saveConfig){window.FB.saveConfig({season:S.season}).then(function(){showToast('季節專區設定已儲存');}).catch(function(e){showToast('儲存失敗：'+(e.code||e.message));});}else{showToast('已儲存（離線）');}
+  renderShopBar(curPageName());
+}
 function closeModal(id){document.getElementById(id).classList.remove('open');}
 document.querySelectorAll('.moverlay').forEach(function(m){
   m.addEventListener('click',function(e){if(e.target===m)m.classList.remove('open');});
